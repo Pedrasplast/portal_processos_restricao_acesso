@@ -145,30 +145,21 @@ function Register() {
                 ? 'Seu acesso já está liberado pelo convite.'
                 : 'No primeiro login, sua solicitação será enviada ao administrador.';
 
-            if (!precisaConfirmar) {
-                navigate('/login', {
-                    replace: true,
-                    state: {
-                        email,
-                        aviso: conviteValido
+            /*
+             * Em qualquer caso a pessoa vai direto para o login, com o e-mail
+             * já preenchido. Se o projeto ainda exigir confirmação por e-mail,
+             * o aviso diz isso.
+             */
+            navigate('/login', {
+                replace: true,
+                state: {
+                    email,
+                    aviso: precisaConfirmar
+                        ? `Conta criada. Confirme seu e-mail pelo link que enviamos e depois entre. ${proximoPasso}`
+                        : conviteValido
                             ? 'Conta criada. Entre com seu e-mail e senha: seu acesso já está liberado pelo convite.'
                             : 'Conta criada. Entre com seu e-mail e senha: no primeiro login, o administrador precisa liberar sua entrada.',
-                    },
-                });
-                return;
-            }
-
-            setSucesso(
-                `Cadastro realizado com sucesso. Verifique seu e-mail para confirmar a conta e depois faça o login. ${proximoPasso}`,
-            );
-
-            if (conviteValido) setConvite({ situacao: 'usado', email: null });
-
-            setForm({
-                nome: '',
-                email: '',
-                senha: '',
-                confirmarSenha: '',
+                },
             });
         } catch (error) {
             const mensagem = String(
