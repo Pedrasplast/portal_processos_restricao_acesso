@@ -250,7 +250,7 @@ function Login() {
           ref={campoSenhaRef}
           value={senha}
           onChange={(event) => setSenha(event.target.value)}
-          autoComplete="current-password"
+          autoComplete={location.state?.email ? 'new-password' : 'current-password'}
           placeholder="••••••••"
           disabled={loading}
           required
