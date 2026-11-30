@@ -1,0 +1,33 @@
+/* =====================================================
+   Campo de senha — componente global CampoSenha
+===================================================== */
+
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha .form-control {
+  padding-right: 44px;
+}
+
+.campo-senha__botao {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  color: var(--texto-2);
+  background: transparent;
+  border: 0;
+  border-radius: 0 var(--raio) var(--raio) 0;
+  cursor: pointer;
+}
+
+.campo-senha__botao:hover {
+  color: var(--marinho);
+}
+
+.campo-senha__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}

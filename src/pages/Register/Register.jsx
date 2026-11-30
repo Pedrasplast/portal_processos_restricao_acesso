@@ -7,7 +7,9 @@ import {
     FiUserPlus,
 } from 'react-icons/fi';
 
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+
+import CampoSenha from '../../components/ui/CampoSenha';
 
 import {
     cadastrarConta,
@@ -25,6 +27,7 @@ function Register() {
         confirmarSenha: '',
     });
 
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [erro, setErro] = useState('');
     const [sucesso, setSucesso] = useState('');
@@ -142,10 +145,20 @@ function Register() {
                 ? 'Seu acesso já está liberado pelo convite.'
                 : 'No primeiro login, sua solicitação será enviada ao administrador.';
 
+            if (!precisaConfirmar) {
+                navigate('/login', {
+                    replace: true,
+                    state: {
+                        aviso: conviteValido
+                            ? 'Conta criada. Entre com seu e-mail e senha: seu acesso já está liberado pelo convite.'
+                            : 'Conta criada. Entre com seu e-mail e senha: no primeiro login, o administrador precisa liberar sua entrada.',
+                    },
+                });
+                return;
+            }
+
             setSucesso(
-                precisaConfirmar
-                    ? `Cadastro realizado com sucesso. Verifique seu e-mail para confirmar a conta e depois faça o login. ${proximoPasso}`
-                    : `Cadastro realizado com sucesso. Agora faça o login. ${proximoPasso}`,
+                `Cadastro realizado com sucesso. Verifique seu e-mail para confirmar a conta e depois faça o login. ${proximoPasso}`,
             );
 
             if (conviteValido) setConvite({ situacao: 'usado', email: null });
@@ -298,51 +311,31 @@ function Register() {
                 </div>
 
                 <div className="register-password-grid">
-                    <div className="form-group">
-                        <label htmlFor="register-password">
-                            Senha
-                        </label>
+                    <CampoSenha
+                        id="register-password"
+                        label="Senha"
+                        value={form.senha}
+                        onChange={(event) =>
+                            atualizarCampo('senha', event.target.value)
+                        }
+                        placeholder="Mínimo 6 caracteres"
+                        autoComplete="new-password"
+                        disabled={loading}
+                        required
+                    />
 
-                        <input
-                            id="register-password"
-                            className="form-control"
-                            type="password"
-                            value={form.senha}
-                            onChange={(event) =>
-                                atualizarCampo(
-                                    'senha',
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="Mínimo 6 caracteres"
-                            autoComplete="new-password"
-                            disabled={loading}
-                            required
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="register-password-confirm">
-                            Confirmar senha
-                        </label>
-
-                        <input
-                            id="register-password-confirm"
-                            className="form-control"
-                            type="password"
-                            value={form.confirmarSenha}
-                            onChange={(event) =>
-                                atualizarCampo(
-                                    'confirmarSenha',
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="Repita sua senha"
-                            autoComplete="new-password"
-                            disabled={loading}
-                            required
-                        />
-                    </div>
+                    <CampoSenha
+                        id="register-password-confirm"
+                        label="Confirmar senha"
+                        value={form.confirmarSenha}
+                        onChange={(event) =>
+                            atualizarCampo('confirmarSenha', event.target.value)
+                        }
+                        placeholder="Repita sua senha"
+                        autoComplete="new-password"
+                        disabled={loading}
+                        required
+                    />
                 </div>
 
                 <button

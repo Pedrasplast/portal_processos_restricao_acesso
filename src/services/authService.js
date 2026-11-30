@@ -57,3 +57,19 @@ export async function cadastrarConta({
     session: data.session,
   };
 }
+
+/* Envia o e-mail de redefinição; o link leva para /redefinir-senha. */
+export async function pedirRedefinicaoSenha(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email.trim().toLowerCase(),
+    { redirectTo: `${window.location.origin}/redefinir-senha` },
+  );
+
+  if (error) throw error;
+}
+
+/* Grava a nova senha da sessão de recuperação aberta pelo link do e-mail. */
+export async function redefinirSenha(novaSenha) {
+  const { error } = await supabase.auth.updateUser({ password: novaSenha });
+  if (error) throw error;
+}
