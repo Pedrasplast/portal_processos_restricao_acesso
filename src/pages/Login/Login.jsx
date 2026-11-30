@@ -50,13 +50,19 @@ function Login() {
     setStatusAcesso,
   } = useAuth();
 
-  const [email, setEmail] = useState('');
+  /* Vindo do cadastro, o e-mail já vem preenchido; a senha nunca. */
+  const [email, setEmail] = useState(location.state?.email || '');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
   const [aguardando, setAguardando] = useState(false);
   const campoEmail = useRef(null);
   const campoSenhaRef = useRef(null);
+
+  /* E-mail vindo do cadastro: o cursor já cai na senha. */
+  useEffect(() => {
+    if (location.state?.email) campoSenhaRef.current?.focus();
+  }, [location.state?.email]);
 
   /* Já logado: redireciona ou retoma a espera (ex.: recarregou a página). */
   useEffect(() => {

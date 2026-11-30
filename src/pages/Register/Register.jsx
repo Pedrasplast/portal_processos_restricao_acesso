@@ -149,6 +149,7 @@ function Register() {
                 navigate('/login', {
                     replace: true,
                     state: {
+                        email,
                         aviso: conviteValido
                             ? 'Conta criada. Entre com seu e-mail e senha: seu acesso já está liberado pelo convite.'
                             : 'Conta criada. Entre com seu e-mail e senha: no primeiro login, o administrador precisa liberar sua entrada.',
