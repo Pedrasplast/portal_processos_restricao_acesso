@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { FiCheckCircle, FiClock, FiLogIn, FiXCircle } from 'react-icons/fi';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FiCheckCircle, FiClock, FiLogIn, FiLogOut, FiXCircle } from 'react-icons/fi';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+
+import CampoSenha from '../../components/ui/CampoSenha';
 
 import { useAuth } from '../../hooks/useAuth';
 import { usePolling } from '../../hooks/usePolling';
@@ -36,6 +38,8 @@ function traduzirErro(error) {
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const aviso = location.state?.aviso || '';
   const {
     user,
     isAdmin,
@@ -46,11 +50,19 @@ function Login() {
     setStatusAcesso,
   } = useAuth();
 
-  const [email, setEmail] = useState('');
+  /* Vindo do cadastro, o e-mail já vem preenchido; a senha nunca. */
+  const [email, setEmail] = useState(location.state?.email || '');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
   const [aguardando, setAguardando] = useState(false);
+  const campoEmail = useRef(null);
+  const campoSenhaRef = useRef(null);
+
+  /* E-mail vindo do cadastro: o cursor já cai na senha. */
+  useEffect(() => {
+    if (location.state?.email) campoSenhaRef.current?.focus();
+  }, [location.state?.email]);
 
   /* Já logado: redireciona ou retoma a espera (ex.: recarregou a página). */
   useEffect(() => {
@@ -97,7 +109,7 @@ function Login() {
     setLoading(true);
 
     try {
-      const usuario = await loginComSenha(email, senha);
+      const usuario = await loginComSenha(email.trim().toLowerCase(), senha);
       const perfil = await obterPerfil(usuario.id);
 
       if (perfil?.regra === 'admin') {
@@ -124,6 +136,10 @@ function Login() {
     } catch (error) {
       console.error('Erro ao realizar login:', error);
       setErro(traduzirErro(error));
+      (String(error?.message || '').toLowerCase().includes('invalid login credentials')
+        ? campoSenhaRef
+        : campoEmail
+      ).current?.focus();
     } finally {
       setLoading(false);
     }
@@ -142,6 +158,12 @@ function Login() {
     }
   }
 
+  async function handleSair() {
+    setAguardando(false);
+    setSenha('');
+    await sair();
+  }
+
   if (aguardando) {
     return (
       <div className="login-page">
@@ -156,6 +178,12 @@ function Login() {
 
           <p>Seu login foi validado. A entrada será liberada quando o administrador aprovar. Depois disso, você não precisará de nova aprovação.</p>
 
+          {user?.email && (
+            <p className="waiting-conta">
+              Conta: <strong>{user.email}</strong>
+            </p>
+          )}
+
           <div className="waiting-status">
             <span className="waiting-spinner" />
             Solicitação pendente
@@ -164,6 +192,11 @@ function Login() {
           <button type="button" className="btn btn-secondary login-full" onClick={handleCancelar}>
             <FiXCircle />
             Cancelar solicitação
+          </button>
+
+          <button type="button" className="btn btn-secondary login-full" onClick={handleSair}>
+            <FiLogOut />
+            Sair
           </button>
         </section>
       </div>
@@ -181,14 +214,25 @@ function Login() {
 
         <h1>Acesso ao Portal</h1>
 
-        <p>Entre com suas credenciais. No primeiro acesso, o administrador precisa liberar sua entrada.</p>
+        <p>Entre com seu e-mail e senha.</p>
 
-        {erro && <div className="login-error">{erro}</div>}
+        {aviso && !erro && (
+          <div className="login-sucesso" role="status">
+            {aviso}
+          </div>
+        )}
+
+        {erro && (
+          <div className="login-error" role="alert">
+            {erro}
+          </div>
+        )}
 
         <div className="form-group">
           <label htmlFor="login-email">E-mail</label>
           <input
             id="login-email"
+            ref={campoEmail}
             className="form-control"
             type="email"
             value={email}
@@ -200,25 +244,28 @@ function Login() {
           />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="login-password">Senha</label>
-          <input
-            id="login-password"
-            className="form-control"
-            type="password"
-            value={senha}
-            onChange={(event) => setSenha(event.target.value)}
-            autoComplete="current-password"
-            placeholder="••••••••"
-            disabled={loading}
-            required
-          />
-        </div>
+        <CampoSenha
+          id="login-password"
+          label="Senha"
+          ref={campoSenhaRef}
+          value={senha}
+          onChange={(event) => setSenha(event.target.value)}
+          autoComplete={location.state?.email ? 'new-password' : 'current-password'}
+          placeholder="••••••••"
+          disabled={loading}
+          required
+        />
+
+        <Link to="/esqueci-senha" className="login-esqueci">
+          Esqueci minha senha
+        </Link>
 
         <button type="submit" className="btn btn-primary login-full" disabled={loading}>
-          <FiCheckCircle />
-          {loading ? 'Validando...' : 'Entrar / Solicitar acesso'}
+          {loading ? <span className="login-botao-spinner" aria-hidden="true" /> : <FiCheckCircle />}
+          {loading ? 'Entrando...' : 'Entrar'}
         </button>
+
+        <p className="login-nota">No primeiro acesso, o administrador precisa liberar sua entrada.</p>
 
         <div className="login-register">
           <span>Primeiro acesso?</span>

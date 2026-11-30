@@ -13,6 +13,8 @@ import UsuariosAdmin from './pages/Admin/UsuariosAdmin';
 import SetoresAdmin from './pages/Admin/SetoresAdmin';
 import RegistrosAdmin from './pages/Admin/RegistrosAdmin';
 import Register from './pages/Register/Register';
+import EsqueciSenha from './pages/EsqueciSenha/EsqueciSenha';
+import RedefinirSenha from './pages/RedefinirSenha/RedefinirSenha';
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/cadastro" element={<Register />} />
+            <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
 
             <Route
               path="/"
